@@ -1,6 +1,6 @@
 # Vision-SmolMamba
 
-[Checkpoints, logs and measurements](https://huggingface.co/dwbai95/Vision-SmolMamba) · [License](LICENSE)
+[Checkpoints, logs and measurements](https://huggingface.co/addls/Vision-SmolMamba) · [License](LICENSE)
 
 Vision SmolMamba is a spiking state space model for images and event streams. Each block passes an analog membrane potential along a residual path and uses binary spikes for the spiking projections. The SST-TP selector keeps tokens that exceed the per-sample activity threshold during the first three time steps. A masked batch normalization and a reversal of the valid prefix keep padding out of the statistics and the backward scan.
 
@@ -18,7 +18,7 @@ from huggingface_hub import hf_hub_download
 from models import create_model
 
 path = hf_hub_download(
-    repo_id="dwbai95/Vision-SmolMamba",
+    repo_id="addls/Vision-SmolMamba",
     filename="checkpoints/imagenet_1k/vision_smolmamba_8_512/best_ema.pth",
 )
 model = create_model("imagenet_1k").eval()
