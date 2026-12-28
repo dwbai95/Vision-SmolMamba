@@ -1,0 +1,21 @@
+{
+  "size": 512,
+  "epochs": 12,
+  "seed": 20261207,
+  "world_size": 2,
+  "batch_per_gpu": 8,
+  "optimizer": "AdamW",
+  "backbone_lr": 6e-05,
+  "head_lr": 0.0002,
+  "weight_decay": 0.05,
+  "warmup_steps": 500,
+  "detection_decay_epochs": [
+    8,
+    11
+  ],
+  "segmentation_schedule": "cosine",
+  "pruning": [
+    "unpruned",
+    "ssttp"
+  ]
+}

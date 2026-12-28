@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Vision-SmolMamba local artifacts
+outputs/
+*.pth
+*.npz
+*.npy
+*.zip
+*.jsonl
+.venv/

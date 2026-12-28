@@ -42,7 +42,7 @@ def get_cuda_bare_metal_version(cuda_dir):
 
     return raw_output, bare_metal_version
 
-MODES = ["oflex"]
+MODES = ["core"]
 # MODES = ["core", "ndstate", "oflex"]
 # MODES = ["core", "ndstate", "oflex", "nrow"]
 
@@ -147,8 +147,7 @@ setup(
     name="selective_scan",
     version="0.0.2",
     packages=[],
-    author="Tri Dao, Albert Gu, $@#Anonymous#@$ ",
-    author_email="tri@tridao.me, agu@cs.cmu.edu, $@#Anonymous#EMAIL@$",
+    author="Tri Dao, Albert Gu and contributors",
     description="selective scan",
     long_description="",
     long_description_content_type="text/markdown",
