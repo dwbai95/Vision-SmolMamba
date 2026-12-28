@@ -41,14 +41,26 @@ Vision-SmolMamba-2-512 (64 initial tokens), evaluated across 3 seeds (0, 1, 2).
 
 ### A100 Inference Throughput
 
-ImageNet-1K throughput using FP16 CUDA Graphs on a single A100. SST-TP improves throughput by **15.6%–19.4%** at batch sizes 16–64.
+On ImageNet-1K, SST-TP increases throughput by **+28.3%–+40.3%** at batches 16–64. Both runs use the same Vision-SmolMamba-8-512 checkpoint and FP16 CUDA Graphs on one A100, with BN folding disabled.
 
-| Batch | w/o SST-TP (img/s) | SST-TP (img/s) | Speedup |
+| Batch | Pruning off (img/s) | SST-TP (img/s) | Speedup |
 |---:|---:|---:|---:|
-| 1 | 376.6 | 216.8 | 0.58× |
-| 16 | 791.7 | 915.4 | 1.16× |
-| 32 | 805.4 | 951.8 | 1.18× |
-| 64 | 803.1 | 958.9 | 1.19× |
+| 1 | 349.5 | 219.8 | 0.63× |
+| 16 | 1,159.4 | 1,487.3 | 1.28× |
+| 32 | 1,123.3 | 1,550.6 | 1.38× |
+| 64 | 1,086.1 | 1,524.1 | 1.40× |
+
+#### CIFAR-10/100 Single-A100 Throughput
+
+FP16 CUDA Graph replay at batch 128, in images per second.
+
+| Model | CIFAR-10 | CIFAR-100 |
+|---|---:|---:|
+| Spikformer | 6,325.9 | 6,167.7 |
+| SparseSpikformer (0.9) | 5,664.9 | 5,561.7 |
+| **Vision-SmolMamba-2-512** | **10,406.1** | **10,382.0** |
+
+The [inference engine](evaluation/) packs valid tokens, fuses depthwise convolution, BN and spiking activation in Triton, and scans each sequence in both directions. The maximum absolute logit difference from eager FP16 was **0.0** across all 50,000 ImageNet validation images and both 10,000-image CIFAR test sets.
 
 ### 1D Spiking SSM Baselines
 
@@ -109,7 +121,7 @@ python -m evaluation.sweep --root "$IMAGENET" --checkpoint "$CKPT"
 python -m evaluation.visualize imagenet_1k --root "$IMAGENET" --checkpoint "$CKPT" --out imagenet.pdf
 ```
 
-Single-A100 CUDA Graph timing:
+The reference runs used a single A100 PCIe 40 GB with PyTorch 2.5.1, CUDA 12.1 and Triton 3.1.0. For paired timing, dedicate one A100 to the process and set `$CKPT` to the 8-512 checkpoint from Quick Start. Each run warms up on 15 batches and times 40 with seed 20261207. Add `--full-validation` to check every validation logit and selected token after timing.
 
 ```bash
 for b in 1 16 32 64; do
@@ -140,6 +152,17 @@ python -m train.small cifar100 --root "$DATA" --eval "$CIFAR100"
 python -m evaluation.gesture --root "$DATA" --checkpoint "$GESTURE"
 python -m evaluation.visualize cifar10_dvs --root "$DATA" --checkpoint "$DVS" --out events.pdf
 ```
+
+For CIFAR timing, set `$WEIGHTS` to the downloaded `checkpoints/cifar_dvs/vision_smolmamba_2_512` directory. The profiler checks the entire test split, warms up on 10 batches, then times 25 disjoint batches with seed 11.
+
+```bash
+for task in cifar10 cifar100; do
+    python -m evaluation.profile --task "$task" --batch 128 --root "$DATA" \
+        --checkpoint "$WEIGHTS/$task/seed_0/final.pth"
+done
+```
+
+Use `--architecture spikformer` or `--architecture sparse-spikformer` with the corresponding attention checkpoint to time the controls. All classification timings include input copies and dispatch, with graph capture and data loading outside the timed interval.
 
 ### COCO 2017
 

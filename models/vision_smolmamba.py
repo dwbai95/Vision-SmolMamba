@@ -68,7 +68,11 @@ class FastLIF(nn.Module):
 
             return ImageLIF.apply(x, self.v_threshold, torch.is_grad_enabled() and x.requires_grad)
         # Match the hard-reset multi-step LIF recurrence, including tie handling.
-        voltage = torch.zeros_like(x[0])
+        # Retain the FP32 membrane between FP16 inference steps, as in the
+        # four-step Triton kernel. Spikes retain the input dtype.
+        fp32_state = not self.training and x.shape[0] == 4 and x.dtype == torch.float16
+        dtype = torch.float32 if fp32_state else x.dtype
+        voltage = torch.zeros_like(x[0], dtype=dtype)
         spikes = []
         for frame in x.unbind(0):
             voltage = voltage + (frame - voltage) / self.tau
